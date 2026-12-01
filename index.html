@@ -94,7 +94,7 @@ function qArah(){const q=st.qs[st.i];st.cur=q;st.ans=false;
 function score(ok,y,n){if(ok){st.score++;st.streak++}else st.streak=0;
  const f=$("fb");f.textContent=ok?y:n;f.style.color=ok?"var(--ok)":"var(--no)";
  $("nx").innerHTML=`<button class="next">${st.i>=9?"Lihat hasil":"Lanjut →"}</button>`;
- $("nx").firstChild.onclick=()=>{st.i++;if(st.i>=10)return end();mode==="arti"?qArti():qArah()}}
+ $("nx").firstChild.onclick=()=>{st.i++;if(st.i>=10)return end();({arti:qArti,situasi:qSit,arah:qArah})[mode]()}}
 function end(){const s=st.score,m=s>=9?"Masya Allah, luar biasa! 🌟":s>=6?"Bagus sekali, terus belajar! 👍":"Ayo ulangi, pelan-pelan pasti hafal 💪";
  $("panel").innerHTML=`<div class="card end"><div class="big">${s}/10</div><p>${m}</p><button class="next" id="again">Main lagi</button></div>`;
  document.querySelectorAll(".w").forEach(x=>x.classList.remove("sel"));
