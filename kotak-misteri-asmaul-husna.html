@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Kotak Misteri Asmaul Husna</title>
+<style>
+:root{--bg:#faf7f0;--card:#fff;--tx:#1f2a24;--mu:#5d6b63;--ac:#1f7a4d;--bd:#e0dccf;--ok:#2e9e5b;--no:#c0392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--card:#1b2620;--tx:#eef2ee;--mu:#9fb0a6;--ac:#4fc88a;--bd:#2f3d35;--ok:#4fc88a;--no:#ff7a6b;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:4px 0}.sub{color:var(--mu);font-size:.85rem;margin:0 0 12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 13px}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.stat{display:flex;justify-content:space-between;color:var(--mu);font-size:.9rem;margin-bottom:8px}
+.name{font-size:1.9rem;font-weight:700;text-align:center;margin:6px 0}
+.num{text-align:center;color:var(--mu);font-size:.85rem}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opts button{text-align:left}.opts button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opts button.no{background:var(--no);color:#fff;border-color:var(--no)}
+.fb{min-height:1.4em;margin:8px 0;text-align:center;font-weight:600}.opts button.sel{outline:3px solid var(--ac)}.opts small{color:inherit;opacity:.75}
+.next{display:block;margin:6px auto 0;background:var(--ac);color:#fff;border-color:var(--ac)}
+svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.w{cursor:pointer;stroke:var(--card);stroke-width:2;transition:opacity .15s}.w:hover{opacity:.8}
+.w.sel{stroke:var(--tx);stroke-width:4}
+.lb{pointer-events:none;font-size:11px;font-weight:700}
+.li{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--bd);font-size:.92rem}
+.li b{min-width:2.2em;color:var(--mu)}.li span{flex:1}.li i{color:var(--mu);font-style:normal;text-align:right}
+.hd{font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:6px}.dot{width:14px;height:14px;border-radius:50%;border:1px solid var(--bd)}
+.end{text-align:center}.big{font-size:2.4rem;font-weight:800;color:var(--ac)}
+</style></head><body><main>
+<h1>Kotak Misteri Asmaul Husna</h1>
+<p class="sub">Game berdasarkan tabel karya Yoyok Suharto SE MM (Gus Salam YS) · untuk tujuan sosial &amp; pendidikan</p>
+<div class="tabs" id="tabs"></div>
+<div id="wheel"></div>
+<div id="panel"></div>
+</main>
+<script>
+const D=[
+["utara","Utara","Merah","#d62828","#fff",0,"3|Al Maalik|Maha Merajai;8|Al ʿAziiz|Maha Perkasa;10|Al Mutakabbir|Maha Memiliki Kebesaran;15|Al Qohhaar|Maha Memaksa;39|Al Muqiitu|Maha Penentu Waktu;42|Al Kariim|Maha Mulia;56|Al Hamiid|Maha Terpuji;61|Al Mumiit|Maha Mematikan;81|Al Muntaqiim|Maha Memberi Balasan"],
+["timurlaut","Timur Laut","Merah Maroon","#7a0f1a","#fff",45,"6|Al Muʾmin|Maha Pemberi Keamanan;28|Al Hakam|Maha Menetapkan Hukum;37|Al Kabiir|Maha Besar;41|Al Jaliil|Maha Luhur;59|Al Muʾiid|Maha Mengembalikan;69|Al Qoodiri|Maha Menguasai;71|Al Muqaddim|Maha Mendahului;77|Al Waalii|Maha Memerintah;78|Al Mutaʾaalii|Maha Tinggi"],
+["timur","Timur","Hijau","#3da34d","#fff",90,"5|As Salaam|Maha Menyelamatkan;7|Al Muhaimin|Maha Memelihara;18|Al Fattaah|Maha Pembuka Pintu Rahmat;19|Al ʿAliim|Maha Mengetahui;27|Al Bashiir|Maha Melihat;35|Asy Syakuur|Maha Mensyukuri;58|Al Mubdiʾ|Maha Memulai;94|Al Haadii|Maha Pemberi Petunjuk;99|Yaa Shabuur|Maha Sabar"],
+["tenggara","Tenggara","Hijau Janur","#7d9a2a","#fff",135,"30|Al Lathiif|Maha Lembut;31|Al Khabiir|Maha Waspada/Teliti;32|Al Haliim|Maha Penyantun;38|Al Haafiizh|Maha Memelihara;48|Al Majiid|Maha Mulia;50|Asy Syahiid|Maha Menyaksikan;65|Al Maajid|Maha Mempunyai Kemuliaan;82|Al ʿAfuww|Maha Pemaaf;88|Al Ghaniyy|Maha Kaya"],
+["selatan","Selatan","Biru","#1d7fb5","#fff",180,"2|Ar Rahiim|Maha Penyayang;23|Ar Raafiʾ|Maha Meninggikan;26|As Samiiʾ|Maha Mendengar;29|Al ʿAdl|Maha Adil;44|Al Mujiib|Maha Mengabulkan;55|Al Waliyy|Maha Melindungi;60|Al Muhyii|Maha Pemberi Kehidupan;68|Ash Shamad|Maha Tempat Meminta;87|Al Jaamiʾ|Maha Mengumpulkan"],
+["baratdaya","Barat Daya","Ungu","#7b2d9b","#fff",225,"14|Al Ghaffaar|Maha Pengampun;34|Al Ghafuur|Maha Pengampun;47|Al Waduud|Maha Mencintai;49|Al Baaʾits|Maha Membangkitkan;62|Al Hayy|Maha Hidup;80|At Tawwaab|Maha Penerima Tobat;83|Ar Raʾuuf|Maha Belas Kasih;89|Al Mughnii|Maha Pemberi Kekayaan;85|Dzuul-Jalaali-wal-Ikroom|Maha Memiliki Kebesaran dan Kemuliaan"],
+["barat","Barat","Kuning","#f0c808","#222",270,"13|Al Mushawwir|Maha Pembentuk;16|Al Wahhaab|Maha Pemberi;17|Ar Razzaaq|Maha Pemberi Rezeki;21|Al Baasith|Maha Melapangkan;33|Al ʿAzhiim|Maha Agung;40|Al Hasiib|Maha Menghitung;43|Ar Raqiib|Maha Mengawasi;64|Al Waajid|Maha Menemukan;98|Ar Rosyiid|Maha Pandai"],
+["baratlaut","Barat Laut","Orange","#f77f00","#222",315,"20|Al Qaabidh|Maha Menyempitkan;22|Al Khaafidh|Maha Merendahkan;24|Al Muʾizz|Maha Memuliakan;25|Al Mudzill|Maha Menghinakan;36|Al ʿAliyy|Maha Meninggikan Derajad;46|Al Hakiim|Maha Bijaksana;72|Al Muakhkhir|Maha Menunda;90|Al Maaniʾ|Maha Pencegah;91|Adh Dhaar|Maha Pemberi Kesukaran"],
+["putih","Tengah","Putih","#f5f5f5","#222",-1,"1|Ar-Rahmaan|Maha Pengasih;4|Al Quddus|Maha Suci;45|Al Waasiʾ|Maha Luas;57|Al Muhshii|Maha Penghitung;75|Azh Zhaahir|Maha Nyata;79|Al Barr|Sumber Segala Kebaikan;92|An Naafiʾ|Maha Pemberi Manfaat;93|An Nuur|Maha Pemberi Cahaya;97|Al Waaritsu|Maha Mewarisi"],
+["hitam","Tengah","Hitam","#111","#fff",-1,"9|Al Jabbaar|Maha Perkasa;12|Al Baariʾ|Maha Mengadakan;52|Al Wakiil|Maha Mewakili;53|Al Qawiyy|Maha Kuat;54|Al Matiin|Maha Kokoh;63|Al Qoyyuum|Maha Berdiri Sendiri;73|Al Awwal|Maha Awal;84|Maalikul-Mulk|Maha Memiliki Kerajaan Abadi;95|Al Badiiʾ|Maha Pencipta Hal Baru"],
+["abu","Tengah","Abu-abu","#9a9a9a","#222",-1,"11|Al Khaaliq|Maha Pencipta;51|Al Haqq|Maha Benar;66|Al Waahid|Maha Tunggal;67|Al Ahad|Maha Esa;70|Al Muqtadir|Maha Berkuasa;74|Al Aakhir|Maha Akhir;76|Al Baathin|Maha Tersembunyi;86|Al Muqsith|Maha Adil;96|Al Baaqii|Maha Kekal"]
+];
+const G={},ALL=[];
+D.forEach(g=>{const o={id:g[0],dir:g[1],col:g[2],fill:g[3],tc:g[4],ang:g[5],items:[]};
+ g[6].split(";").forEach(s=>{const p=s.split("|");const it={n:+p[0],name:p[1],mean:p[2],g:o};o.items.push(it);ALL.push(it)});
+ o.items.sort((a,b)=>a.n-b.n);o.label=o.dir==="Tengah"?"Tengah · "+o.col:o.dir+" · "+o.col;G[o.id]=o});
+const $=id=>document.getElementById(id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const C=160,R=150,r=48;
+const pt=(a,d)=>{const t=(a-90)*Math.PI/180;return[C+d*Math.cos(t),C+d*Math.sin(t)].map(v=>v.toFixed(1))};
+function wheelSVG(){
+ let s='<svg viewBox="0 0 320 320" width="320" role="img" aria-label="Roda warna Asmaul Husna">';
+ D.slice(0,8).forEach(g=>{const o=G[g[0]],a1=o.ang-22.5,a2=o.ang+22.5,p1=pt(a1,R),p2=pt(a2,R);
+  s+=`<path class="w" data-g="${o.id}" fill="${o.fill}" d="M${C},${C} L${p1} A${R},${R} 0 0 1 ${p2} Z"/>`;
+  const l=pt(o.ang,100);s+=`<text class="lb" x="${l[0]}" y="${l[1]}" text-anchor="middle" dominant-baseline="middle" fill="${o.tc}">${o.dir}</text>`});
+ s+=`<circle class="w" data-g="abu" fill="${G.abu.fill}" cx="${C}" cy="${C}" r="${r}"/>`;
+ s+=`<path class="w" data-g="putih" fill="${G.putih.fill}" d="M${C},${C-28} A28,28 0 0 0 ${C},${C+28} Z"/>`;
+ s+=`<path class="w" data-g="hitam" fill="${G.hitam.fill}" d="M${C},${C-28} A28,28 0 0 1 ${C},${C+28} Z"/>`;
+ return s+'</svg>';
+}
+let mode="jelajah",st={};
+const MODES=[["jelajah","🔍 Jelajah"],["arti","📖 Tebak Arti"],["arah","🧭 Tebak Arah"],["situasi","🤲 Situasi Hidup"],["pasang","⚖️ Pasangan Lawan"]];
+function tabs(){$("tabs").innerHTML=MODES.map(m=>`<button data-m="${m[0]}" class="${m[0]===mode?"on":""}">${m[1]}</button>`).join("");
+ $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;start()})}
+function start(){tabs();st={i:0,score:0,done:false,streak:0,best:0};
+ if(mode==="jelajah"){$("wheel").innerHTML=wheelSVG();bind(g=>showGroup(g));$("panel").innerHTML='<div class="card">Ketuk salah satu warna pada roda untuk melihat Asmaul Husna di dalamnya.</div>'}
+ else if(mode==="arti"){$("wheel").innerHTML="";st.qs=shuf(ALL).slice(0,10);qArti()}
+ else if(mode==="situasi"){$("wheel").innerHTML="";st.qs=shuf(SIT).slice(0,10);qSit()}else if(mode==="pasang"){$("wheel").innerHTML="";qPair()}else{$("wheel").innerHTML=wheelSVG();st.qs=shuf(ALL).slice(0,10);qArah()}}
+function bind(f){document.querySelectorAll(".w").forEach(p=>p.onclick=()=>{document.querySelectorAll(".w").forEach(x=>x.classList.remove("sel"));p.classList.add("sel");f(p.dataset.g)})}
+function showGroup(id){const g=G[id];$("panel").innerHTML=`<div class="card"><div class="hd"><span class="dot" style="background:${g.fill}"></span>${g.label} · ${g.items.length} nama</div>`+g.items.map(i=>`<div class="li"><b>${i.n}</b><span>${i.name}</span><i>${i.mean}</i></div>`).join("")+"</div>"}
+const bar=()=>`<div class="stat"><span>Soal ${st.i+1}/10</span><span>Skor ${st.score} · Beruntun ${st.streak}</span></div>`;
+function qArti(){const q=st.qs[st.i];st.cur=q;st.ans=false;
+ const ms=[...new Set(shuf(ALL.filter(x=>x.mean!==q.mean)).map(x=>x.mean))].slice(0,3);
+ const opts=shuf([q.mean,...ms]);
+ $("panel").innerHTML=`<div class="card">${bar()}<div class="num">No. ${q.n}</div><div class="name">${q.name}</div><div class="num">Apa artinya?</div><div class="opts">${opts.map(o=>`<button>${o}</button>`).join("")}</div><div class="fb" id="fb"></div><div id="nx"></div></div>`;
+ $("panel").querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{if(st.ans)return;st.ans=true;
+  const ok=b.textContent===q.mean;
+  $("panel").querySelectorAll(".opts button").forEach(x=>{if(x.textContent===q.mean)x.classList.add("ok")});
+  if(!ok)b.classList.add("no");score(ok,"Benar! 🎉","Yang benar: "+q.mean)})}
+function qArah(){const q=st.qs[st.i];st.cur=q;st.ans=false;
+ document.querySelectorAll(".w").forEach(x=>x.classList.remove("sel","sel"));
+ $("panel").innerHTML=`<div class="card">${bar()}<div class="num">No. ${q.n}</div><div class="name">${q.name}</div><div class="num">${q.mean}</div><div class="fb" id="fb">Ketuk warna/arah yang tepat pada roda</div><div id="nx"></div></div>`;
+ bind(id=>{if(st.ans)return;st.ans=true;const ok=id===q.g.id;
+  document.querySelectorAll(".w").forEach(x=>{x.classList.remove("sel");if(x.dataset.g===q.g.id)x.classList.add("sel")});
+  score(ok,"Benar! 🎉","Bukan itu. Jawaban: "+q.g.label)})}
+function score(ok,y,n){if(ok){st.score++;st.streak++}else st.streak=0;
+ const f=$("fb");f.textContent=ok?y:n;f.style.color=ok?"var(--ok)":"var(--no)";
+ $("nx").innerHTML=`<button class="next">${st.i>=9?"Lihat hasil":"Lanjut →"}</button>`;
+ $("nx").firstChild.onclick=()=>{st.i++;if(st.i>=10)return end();mode==="arti"?qArti():qArah()}}
+function end(){const s=st.score,m=s>=9?"Masya Allah, luar biasa! 🌟":s>=6?"Bagus sekali, terus belajar! 👍":"Ayo ulangi, pelan-pelan pasti hafal 💪";
+ $("panel").innerHTML=`<div class="card end"><div class="big">${s}/10</div><p>${m}</p><button class="next" id="again">Main lagi</button></div>`;
+ document.querySelectorAll(".w").forEach(x=>x.classList.remove("sel"));
+ $("again").onclick=start}
+const N=n=>ALL.find(x=>x.n===n);
+const SIT=[
+"Rezekimu terasa seret dan kamu butuh pertolongan.|17|44,60,23",
+"Kamu menyesal telah berbuat dosa dan ingin kembali kepada-Nya.|80|17,26,88",
+"Kamu merasa sendirian dan ingin curhat kepada Yang Maha Mendengar.|26|17,53,92",
+"Kamu merasa dizalimi dan mencari keadilan.|29|42,32,56",
+"Kamu merasa lemah dan butuh kekuatan.|53|88,67,14",
+"Kamu butuh perlindungan dari bahaya.|55|40,20,13",
+"Kamu bingung di persimpangan dan butuh petunjuk jalan.|94|61,91,22",
+"Kamu terhimpit kekurangan dan ingin dicukupkan kekayaan.|89|71,72,63",
+"Kamu sedang diuji dan perlu bersabar.|99|78,37,15",
+"Kamu ingin doa-doamu dikabulkan.|44|75,45,9",
+"Kamu berharap takdir yang dijalani terasa lembut.|30|10,15,36",
+"Kamu takut dan butuh rasa aman.|6|81,15,69",
+"Kamu tidak punya sandaran dan ingin meminta hanya kepada-Nya.|68|11,70,86"
+];
+function qSit(){const p=st.qs[st.i].split("|"),q=N(+p[1]);st.ans=false;
+ const opts=shuf([q,...p[2].split(",").map(x=>N(+x))]);
+ $("panel").innerHTML=`<div class="card">${bar()}<div class="num">Situasi</div><div class="name" style="font-size:1.2rem">${p[0]}</div><div class="num">Nama Allah mana yang paling tepat dipanggil?</div><div class="opts">${opts.map(o=>`<button data-n="${o.n}">${o.name}</button>`).join("")}</div><div class="fb" id="fb"></div><div id="nx"></div></div>`;
+ $("panel").querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{if(st.ans)return;st.ans=true;
+  const ok=+b.dataset.n===q.n;
+  $("panel").querySelectorAll(".opts button").forEach(x=>{if(+x.dataset.n===q.n)x.classList.add("ok")});
+  if(!ok)b.classList.add("no");
+  score(ok,"Tepat! "+q.name+" = "+q.mean,"Kurang tepat. Yang paling pas: "+q.name+" ("+q.mean+")")})}
+const PR=[[20,21],[22,23],[24,25],[73,74],[61,60],[71,72],[75,76],[91,92],[58,59],[90,16]];
+function qPair(){st.ps=shuf(PR).slice(0,5).map(p=>Math.random()<.5?p:[p[1],p[0]]);st.mis=0;st.f=0;st.sl=st.sr=null;
+ const bt=(x,i,s)=>`<button data-i="${i}" data-s="${s}">${x.name}<br><small>${x.mean}</small></button>`;
+ const L=st.ps.map((p,i)=>bt(N(p[0]),i,"l")).join(""),Rr=shuf(st.ps.map((p,i)=>i)).map(i=>bt(N(st.ps[i][1]),i,"r")).join("");
+ $("panel").innerHTML=`<div class="card"><div class="stat"><span>Cocokkan nama yang berlawanan / berpasangan</span><span id="pm">Salah 0</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="opts">${L}</div><div class="opts">${Rr}</div></div><div class="fb" id="fb"></div></div>`;
+ $("panel").querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{
+  if(b.classList.contains("ok"))return;const k=b.dataset.s==="l"?"sl":"sr";
+  if(st[k])st[k].classList.remove("sel");st[k]=b;b.classList.add("sel");
+  if(st.sl&&st.sr){const a=st.sl,c=st.sr;st.sl=st.sr=null;a.classList.remove("sel");c.classList.remove("sel");
+   if(a.dataset.i===c.dataset.i){a.classList.add("ok");c.classList.add("ok");if(++st.f===5)donePair()}
+   else{st.mis++;$("pm").textContent="Salah "+st.mis;a.classList.add("no");c.classList.add("no");setTimeout(()=>{a.classList.remove("no");c.classList.remove("no")},600)}}})}
+function donePair(){const f=$("fb");f.style.color="var(--ok)";f.textContent=st.mis?`Selesai! Salah ${st.mis} kali 👍`:"Sempurna, tanpa salah! 🌟";
+ $("panel").querySelector(".card").insertAdjacentHTML("beforeend",st.ps.map(p=>{const a=N(p[0]),b=N(p[1]);return `<div class="li"><span>${a.name} ↔ ${b.name}</span><i>${a.g.col} ↔ ${b.g.col}</i></div>`}).join("")+'<button class="next" id="ag">Main lagi</button>');
+ $("ag").onclick=qPair}
+start();
+</script></body></html>
